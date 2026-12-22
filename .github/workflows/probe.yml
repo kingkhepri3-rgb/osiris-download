@@ -1,0 +1,25 @@
+name: Window probe
+on:
+  push:
+    branches: [windows-test]
+    paths: ['.github/workflows/probe.yml']
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - run: |
+          curl.exe -sL -o "$env:USERPROFILE\Downloads\OSIRIS-Setup.exe" https://github.com/${{ github.repository }}/releases/latest/download/OSIRIS-Setup.exe
+          [Environment]::SetEnvironmentVariable('WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS','--remote-debugging-port=9222','Process')
+          $k='HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'; New-Item $k -Force | Out-Null
+          New-ItemProperty $k -Name 'OSIRIS.exe' -Value '--remote-debugging-port=9222' | Out-Null
+          Start-Process "$env:USERPROFILE\Downloads\OSIRIS-Setup.exe"; Start-Sleep 25
+          Get-CimInstance Win32_Process -Filter "name='msedgewebview2.exe'" | Where-Object CommandLine -notmatch '--type=' | ForEach-Object CommandLine
+          try { (Invoke-WebRequest http://127.0.0.1:9222/json/list -TimeoutSec 5).Content } catch { "9222: $_" }
+          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+          $root=[Windows.Automation.AutomationElement]::RootElement
+          $w=$root.FindFirst('Children',(New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ClassNameProperty,'OsirisWindow')))
+          foreach ($n in 1..2) { $all=$w.FindAll('Descendants',[Windows.Automation.Condition]::TrueCondition); Start-Sleep 3 }
+          "elements $($all.Count)"; foreach($e in $all){ "$($e.Current.ControlType.ProgrammaticName) | $($e.Current.Name) | $($e.Current.BoundingRectangle)" }

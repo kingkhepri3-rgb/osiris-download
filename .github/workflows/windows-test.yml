@@ -2,7 +2,7 @@ name: Windows test
 on:
   push:
     branches: [windows-test]
-    paths: ['.github/**', 'wintest/*.cjs', 'wintest/*.ps1']
+    paths: ['wintest/*.cjs', 'wintest/*.ps1']
 permissions:
   contents: read
 jobs:
