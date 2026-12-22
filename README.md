@@ -12,4 +12,4 @@ For Windows 10 or 11 (64-bit), with 8 GB of memory or more and about 10 GB of fr
 
 A key works on one PC. See [TERMS.txt](TERMS.txt) and the [open-source licences](LICENCES.txt).
 
-Version 1.3.2. SHA-256: `65003af57b6241c4a1e36fd33eabd348369791bf929d857fe3fd4960e73481af`
+Version 1.4.0. SHA-256: `7e4d7ca8da528850b0816509a443fb7aad94207da471f3b6c45ac71689ab2987`
