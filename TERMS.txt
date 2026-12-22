@@ -1,0 +1,16 @@
+OSIRIS licence terms
+
+1. Your licence key is for one person or business and works on one laptop.
+2. FREE COPY: if OSIRIS shows "Free copy, not for resale", it is a gift for your own use. You may not sell,
+   resell, rent, share or give away the copy or its key, or offer it to others as a paid or commercial product or service.
+3. PAID COPY: you may use OSIRIS in your own business. You may not resell it or share the key.
+4. You may not remove or change the OSIRIS or Tut names, or take the program apart,
+   except where the law gives you that right.
+5. Your customers, invoices, chat and reels belong to you and stay on your computer.
+6. Tut can make mistakes. Check names, amounts, dates and facts before you rely on them or publish them.
+7. OSIRIS is provided as it is, without warranty, as far as the law allows.
+8. The open-source parts inside keep their own licences, which these terms do not limit. See "Open-source licences".
+
+Email
+If the owner connects an email account, OSIRIS reads the unread list straight from that mailbox. It never sends email.
+Delete moves an email to the Trash folder of that mailbox. The app password is kept encrypted on this computer.
