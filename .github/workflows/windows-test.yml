@@ -2,7 +2,7 @@ name: Windows test
 on:
   push:
     branches: [windows-test]
-    paths: ['wintest/*.cjs', 'wintest/*.ps1']
+    paths: ['wintest/*.cjs', 'wintest/*.ps1', '.github/workflows/windows-test.yml']
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,6 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 60
     env:
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9222
       GH_TOKEN: ${{ github.token }}
     defaults: { run: { shell: pwsh } }
     steps:
@@ -19,6 +18,9 @@ jobs:
         run: |
           (Get-CimInstance Win32_OperatingSystem).Caption
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution: $_" }
+          # lets the test click inside the app window
+          $k='HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'; New-Item $k -Force | Out-Null
+          New-ItemProperty $k -Name 'OSIRIS.exe' -Value '--remote-debugging-port=9222' | Out-Null
           mkdir shots, tools | Out-Null
           npm i --prefix tools --silent --ignore-scripts puppeteer-core@25.19.0
           # a pretend mailbox that exists only on this computer
