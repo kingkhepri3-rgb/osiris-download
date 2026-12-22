@@ -29,7 +29,6 @@ jobs:
           Export-Certificate -Cert $c -FilePath tools\mail.cer | Out-Null
           Import-Certificate -FilePath tools\mail.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
           Add-Content "$env:windir\System32\drivers\etc\hosts" "`n127.0.0.1 imap.osiris-demo.test"
-          Start-Process node -ArgumentList wintest\mail.cjs -RedirectStandardOutput tools\mail.log -RedirectStandardError tools\mail.err
       - name: Download and install like a buyer
         run: |
           curl.exe -sL -o "$env:USERPROFILE\Downloads\OSIRIS-Setup.exe" https://github.com/${{ github.repository }}/releases/latest/download/OSIRIS-Setup.exe
@@ -56,7 +55,7 @@ jobs:
         if: always()
         run: |
           Get-Content "$env:LOCALAPPDATA\OSIRIS\data\osiris.log" -Tail 60
-          Get-Content tools\mail.log, tools\mail.err -ErrorAction SilentlyContinue
+          Get-Content tools\mail.log -ErrorAction SilentlyContinue
           exit 0
       - uses: actions/upload-artifact@v4
         if: always()

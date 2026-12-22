@@ -17,6 +17,7 @@ const titles = () => p.evaluate(() => ({ memory: S.memory?.map((x) => x.title), 
     await nap(1500); shot("01-after-install"); process.exit(0);
   }
   if (mode === "main") {
+    const box = fs.openSync("tools/mail.log", "a"); require("child_process").spawn("node", ["wintest/mail.cjs"], { stdio: ["ignore", box, box] }); await nap(2000);
     await win(20); const key = fs.readFileSync("key.txt", "utf8").trim();
     await step("key opens the full dashboard", async () => { await p.type("form.wizard input", key); await p.click("button.main"); await p.waitForSelector("main .node", { timeout: 20000 }); await nap(5000); shot("02-dashboard-first"); return p.evaluate(() => staff().map((x) => x.key).join(" ")); });
     await step("no Maxa or Quantum", async () => must(!/maxa|quantum/i.test(await p.evaluate(() => document.body.innerText)), "found"));
@@ -32,7 +33,7 @@ const titles = () => p.evaluate(() => ({ memory: S.memory?.map((x) => x.title), 
     await nap(600); shot("09-dashboard-numbers");
     await step("Tut downloads", async () => { const t = Date.now(); let s; do { await nap(5000); s = await p.evaluate(() => S.install); must(s.phase !== "error", JSON.stringify(s)); must(Date.now() - t < 20 * 60000, "too slow " + JSON.stringify(s)); } while (s.phase !== "ready"); return { minutes: +((Date.now() - t) / 60000).toFixed(1) }; });
     await step("Tut answers", async () => { const a = await say("What do I like to drink?"); shot("10-tut-answers"); must(/tea/i.test(a), a); return a; });
-    await step("Tut writes a reel", async () => { const a = await say("make a reel about my garden", 420); await sheetOpen("reels"); await nap(2500); shot("11-reel"); const n = await p.evaluate(() => (D().reel?.scenes || []).length); await close(); must(n > 0, a); return { scenes: n, a }; });
+    await step("Tut writes a reel", async () => { const a = await say("make a reel about my garden", 420); await p.waitForFunction(() => (D().reel?.scenes || []).length > 0 && D().reel.state !== "writing", { timeout: 480000, polling: 2000 }); await sheetOpen("reels"); await nap(2500); shot("11-reel"); const n = await p.evaluate(() => (D().reel?.scenes || []).length); await close(); must(n > 0, a); return { scenes: n, a }; });
     await nap(600); shot("12-dashboard-ready");
   }
   if (mode === "again") {
