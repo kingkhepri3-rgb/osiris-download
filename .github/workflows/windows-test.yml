@@ -1,0 +1,61 @@
+name: Windows test
+on:
+  push:
+    branches: [windows-test]
+    paths: ['.github/**', 'wintest/*.cjs', 'wintest/*.ps1']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env:
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9222
+      GH_TOKEN: ${{ github.token }}
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare
+        run: |
+          (Get-CimInstance Win32_OperatingSystem).Caption
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution: $_" }
+          mkdir shots, tools | Out-Null
+          npm i --prefix tools --silent --ignore-scripts puppeteer-core@25.19.0
+          # a pretend mailbox that exists only on this computer
+          $c = New-SelfSignedCertificate -DnsName imap.osiris-demo.test -CertStoreLocation Cert:\LocalMachine\My
+          Export-PfxCertificate -Cert $c -FilePath tools\mail.pfx -Password (ConvertTo-SecureString demo -AsPlainText -Force) | Out-Null
+          Export-Certificate -Cert $c -FilePath tools\mail.cer | Out-Null
+          Import-Certificate -FilePath tools\mail.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          Add-Content "$env:windir\System32\drivers\etc\hosts" "`n127.0.0.1 imap.osiris-demo.test"
+          Start-Process node -ArgumentList wintest\mail.cjs -RedirectStandardOutput tools\mail.log -RedirectStandardError tools\mail.err
+      - name: Download and install like a buyer
+        run: |
+          curl.exe -sL -o "$env:USERPROFILE\Downloads\OSIRIS-Setup.exe" https://github.com/${{ github.repository }}/releases/latest/download/OSIRIS-Setup.exe
+          (Get-FileHash "$env:USERPROFILE\Downloads\OSIRIS-Setup.exe").Hash
+          Start-Process "$env:USERPROFILE\Downloads\OSIRIS-Setup.exe"
+          node wintest\drive.cjs first
+      - uses: actions/upload-artifact@v4
+        with: { name: code, path: code.txt }
+      - name: Wait for the key made for this computer
+        run: |
+          $code = (Get-Content code.txt -Raw).Trim()
+          for ($i = 0; $i -lt 90; $i++) {
+            $k = gh api "repos/${{ github.repository }}/contents/wintest/keys/$code.txt?ref=windows-test" -H "Accept: application/vnd.github.raw" 2>$null
+            if ($LASTEXITCODE -eq 0) { $k | Set-Content key.txt; "key arrived"; exit 0 }
+            Start-Sleep 8
+          }
+          exit 1
+      - name: Use the app
+        run: node wintest\drive.cjs main
+      - name: Start again the way Windows does at sign-in
+        if: always()
+        run: node wintest\drive.cjs again
+      - name: Logs
+        if: always()
+        run: |
+          Get-Content "$env:LOCALAPPDATA\OSIRIS\data\osiris.log" -Tail 60
+          Get-Content tools\mail.log, tools\mail.err -ErrorAction SilentlyContinue
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots }
